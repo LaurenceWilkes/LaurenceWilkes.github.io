@@ -10,7 +10,7 @@ Based off a w3.css template. Very rough and ready for now.
 ### Essential
 - Finish off projects which are already listed
     * Ripple simulation (barely started)
-    * More work on the K-means ASCII article.
+    * Finish off the K-means ASCII article.
 
 ### To be done
 - Include dates and times 
