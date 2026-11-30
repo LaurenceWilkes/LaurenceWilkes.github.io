@@ -42,6 +42,14 @@
 <!-- Page content -->
 <main class="w3-main" style="margin-left:300px">
 
+  <!-- Macros -->
+  <div style="display:none">\(
+    \newcommand{\bss}{\boldsymbol{s}}
+    \newcommand{\bsn}{\boldsymbol{n}}
+    \newcommand{\calP}{\mathcal{P}}
+    \newcommand{\rmd}{\mathrm{d}}
+  \)</div>
+
   <!-- Header -->
   <header id="title">
     <a href="#"><img src="../images/RiceFields.jpg" alt="Profile" class="w3-circle w3-right w3-margin w3-hide-large w3-hover-opacity" style="width:65px"></a>
@@ -54,32 +62,193 @@
   </header>
 
   <article class="w3-container w3-padding-large">
-    <!--
     <h2>Overview</h2>
-    <p></p>
+    <p>
+    For a while now, I have been trying to create a web-based GPU simulation which accurately mimics the way the surface of a body of water moves.
+    My previous attempt involved simulating the <a href="https://github.com/LaurenceWilkes/ShallowWater" target="_blank">shallow water equations</a>.
+    However, the visual effect of these equations wasn't quite what I'd hoped for.
+    The simulation produced very high-frequency waves which didn't appear to interact with each other.
+    I wanted to produce a simulation with clearly visible interference patterns.
+    This led me to consider the simpler linear wave equation, given by
+    \[
+
+    \frac{\partial^2 h}{\partial t^2} = c^2 \nabla^2 h
+    ,
+    \]
+    where \(\nabla^2 = \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}\) is the Laplace operator.
+    In our case, \(h(x, y, t)\) represents the displacement of the surface of the liquid which we are simulating.
+    Initially, the surface is flat and stationary.
+    At the boundary, we simply impose the homogeneous Dirichlet condition
+    \[
+    h(x, y, t) = 0,
+    \]
+    for all \(t\) and \((x, y)\) on the boundary.
+    This causes the waves to reflect with an inversion.
+    </p>
+
+    <details>
+      <summary>
+      We use the update rule
+      \[
+      h_{i, j}^{n + 1} = 2h_{i, j}^n - h_{i, j}^{n - 1} + c^2 \Delta t^2 \, \nabla_h^2 h_{i, j}^n
+      .
+      \]
+      </summary>
+      <p>
+      Writing \(h_{i, j}^n \approx h(i \Delta x, j \Delta y, n \Delta t)\), we can approximate the Laplacian as
+      \[
+      \nabla_h^2 h_{i, j}^n
+      =
+      \frac{h_{i + 1, j}^n - 2h_{i, j}^n + h_{i - 1, j}^n}{\Delta x^2}
+      +
+      \frac{h_{i, j + 1}^n - 2h_{i, j}^n + h_{i, j - 1}^n}{\Delta y^2}
+      ,
+      \]
+      with \(\nabla_h^2\) representing this discrete Laplacian,
+      and the second-order time derivative as
+      \[
+      \frac{h_{i, j}^{n + 1} - 2h_{i, j}^n + h_{i, j}^{n - 1}}{\Delta t^2}
+      .
+      \]
+      </p>
+    </details>
+
+    The time step is chosen to satisfy the Courant&ndash;Friedrichs&ndash;Lewy condition for the two-dimensional wave equation
+    \[
+      c^2 \Delta t^2 \left( \frac{1}{\Delta x^2} + \frac{1}{\Delta y^2} \right)
+      \le 1
+      .
+    \]
+    For a given wave speed and grid spacing, this condition sets the largest stable time step.
+
+    <h3>Parallelisation</h3>
+    <p>
+    The finite-difference scheme is explicit, meaning that each grid point can be updated independently using values from the preceding time steps.
+    WebGPU shaders are used for the simulation updates, for the computation of the specular shading at each grid point, and for the bilinear interpolation of the grid values to get a per-pixel intensity across each cell.
+    </p>
+    <p>
+    The compute shader runs in workgroups of \(8\times8\) invocations.
+    Together, these update approximately 360,000 grid points per time step.
+    </p>
 
     <h2>Implementation</h2>
-    <p></p>
+    <p>
+    The simulation numerically approximates the two-dimensional linear wave equation on a rectangular domain.
+    The parameters of the simulation are simply the approximate number of blocks <code>blockCount</code> in the spatial discretisation and the wave speed <code>c</code>.
+    The <code>blockCount</code> is used to partition the display into roughly square blocks.
+    </p>
 
-    <h2>Results</h2>
-    <p></p>
+    <p>
+    The simulation works with two buffers <code>hA</code> and <code>hB</code>.
+    These consist of approximately <code>blockCount</code> floats representing the values of \(h\) on a two-dimensional \(N_W \times N_H\) grid at different times.
+    The simulation alternates between using <code>hA</code> and <code>hB</code> as the current buffer in a ping-pong scheme.
+    </p>
+
+    <h3>Simulation</h3>
+    <p>
+    The simulation shader designates one of the two \(h\) buffers as <code>hCur</code> and the other as <code>hOld</code>.
+    When updating the grid point \((i, j)\), the <code>hCur</code> buffer still contains the value \(h_{i, j}^{n - 1}\), which is exactly what we need along with the approximation of the Laplacian operator using the values from the <code>hOld</code> buffer.
+    </p>
+
+    <!--<img src="../images/ripple-simulation/bell-surface.svg" align="right" style="width:35%; display:block; margin-right:10%;" />-->
+    <p>
+    The shader reads multiple elements of the <code>hOld</code> buffer but only reads and then updates the current index of the <code>hCur</code> buffer.
+    In this way, there are no race conditions.
+    </p>
+
+    <p>
+    User input provides the shader with a click location.
+    This adds a simple Gaussian bump, centred on the click location, to both height buffers.
+    </p>
+
+    <figure style="margin:1em 0; text-align:center;">
+      <img src="../images/ripple-simulation/bell-surface.svg"
+           alt="Gaussian bump in the height field"
+           style="width:50%;">
+      <figcaption>Gaussian displacement at the pointer location.</figcaption>
+    </figure>
+
+    <h3>Rendering</h3>
+
+    <p>
+    As the simulation runs, we only have a height value at each grid point.
+    So the question remains as to how the simulation can be visualised.
+    Initially, I tried using colour scales to represent the vertical displacement, but this was ultimately rather crude.
+    The current version instead uses Phong specular shading to approximate the reflections produced by an incident light source.
+    The gradient is approximated at each grid point and used to calculate how much light is reflected towards a hypothetical onlooker.
+    This provides a far more realistic effect and, despite not displaying the actual calculated height value, gives the viewer an indication of how the different waves interfere.
+    </p>
+
+    <p>
+    </p>
+    <details>
+      <summary>
+        At each grid point, we estimate the local gradient from neighbouring heights and use it to calculate the direction of reflected light.
+        The closer this direction is to vertical, the brighter the highlight appears to a viewer directly above the surface.
+      </summary>
+
+      We assume that there is a light source in the direction of the unit vector \(\bss\) above the surface.
+      The direction of the light source is the same relative to each point on the surface as we assume it to be very far away.
+
+      The vectors
+      \[
+      \left(1, 0, \frac{\partial h}{\partial x}\right)
+      \quad
+      \text{and}
+      \quad
+      \left(0, 1, \frac{\partial h}{\partial y}\right)
+      \]
+      lie in the plane tangent to the surface at the point, and their cross product, \(\bsn = \left(-\frac{\partial h}{\partial x}, -\frac{\partial h}{\partial y}, 1\right)\), is normal to the plane.
+
+      This normal can be approximated at each grid point with
+      \[
+      \left( \frac{h_{i - 1, j}^n - h_{i + 1, j}^n}{2 \Delta x}, \frac{h_{i, j - 1}^n - h_{i, j + 1}^n}{2 \Delta y}, 1\right)
+      .
+      \]
+      In practice, this is scaled to exaggerate the surface gradient, making smaller ripples more visible.
+
+      The reflected beam of light will be that which lies in the same plane as \(\bss\) and \(\bsn\), with the same angle to \(\bsn\) as the angle between \(\bsn\) and \(\bss\).
+      This is the vector
+      \[
+      2\frac{\bss \cdot \bsn}{\bsn \cdot \bsn} \bsn - \bss
+      .
+      \]
+
+      We compute the \(z\) coordinate \(r_z\) of this vector and calculate \(\max(0, r_z)^{35}\).
+      Raising the value to a very large power has the effect of suppressing intensities that are not close to \(1\).
+      This value is used as the intensity of the light at this point and represents the reflections that would be pointing directly upwards, assuming that the viewer is directly above the surface.
+    </details>
+
+    <figure style="margin:1em 0; text-align:center;">
+      <img src="../images/ripple-simulation/surface-reflection.svg"
+           alt="Approximation of the surface gradient and reflection of incident light"
+           style="width:50%;">
+      <figcaption>Calculation of the reflected light direction using the surface normal.</figcaption>
+    </figure>
+
+    <p>
+    The background is left black and the luminosity value is used to determine the brightness at each grid point.
+
+    Each block may span several pixels.
+    The fragment shader therefore uses bilinear interpolation between the intensity values at its four corners to obtain an intensity value for each pixel.
+    </p>
 
     <h2>Demo</h2>
-    -->
     <p>
     Click in the box to interact with the simulation.
     </p>
     <iframe
       src="https://laurencewilkes.github.io/Animations/waves/index.html"
-      title="Finite difference Wave equations"
+      title="Finite-difference wave simulation"
       loading="lazy"
       class="project-demo-frame">
     </iframe>
     <p>
-    The wave simulation is a repo with a few other small animation projects.
+    The wave simulation is part of a repository containing several other small animation projects.
     These can be found
     <a href="https://github.com/LaurenceWilkes/Animations" target="_blank" rel="noopener noreferrer">here</a>.
     </p>
+
   </article>
 
 </main>
@@ -98,6 +267,7 @@ function w3_close() {
   overlay.style.display = "none";
 }
 </script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
 
 </body>
 </html>
