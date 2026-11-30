@@ -1,5 +1,18 @@
 body,h1,h2,h3,h4,h5,h6 {font-family:"Raleway",sans-serif}
 
+:root {
+  --black-olive: #11160D;
+  --dark-olive: #1C2212;
+  --olive: #262A1A;
+  --light-olive: #353C29;
+  --olive-accent: #87916A;
+  --brown-olive: #494A36;
+  --cream: #E8E1D0;
+  --warm-beige: #B6A782;
+  --gold: #BB8857;
+  --black-brown: #17140D;
+}
+
 .project-card {
   display: block;
   color: inherit;
@@ -28,6 +41,21 @@ body,h1,h2,h3,h4,h5,h6 {font-family:"Raleway",sans-serif}
   border: none;
 }
 
+article details {
+  margin: 1em 0;
+  padding: 0.75em 1em;
+  background-color: var(--dark-olive);
+  color: var(--cream);
+  border-left: 3px solid var(--olive-accent);
+  border-radius: 3px;
+}
+
+article details summary {
+  cursor: pointer;
+}
+
+article details[open] summary { margin-bottom: 0.75em; }
+
 @media (max-width: 700px) {
   .project-demo-frame {
     aspect-ratio: 4 / 3;
@@ -36,56 +64,56 @@ body,h1,h2,h3,h4,h5,h6 {font-family:"Raleway",sans-serif}
 
 /* Main background */
 .black-olive {
-    background-color: #11160D !important; /* black olive */
-    color: #E8E1D0 !important;  /* cream */
+    background-color: var(--black-olive) !important;
+    color: var(--cream) !important;
 }
 
 /* Sidebar and project cards */
 .dark-olive {
-    background-color: #1C2212 !important; /* dark olive */
-    color: #E8E1D0 !important; /* cream */
+    background-color: var(--dark-olive) !important;
+    color: var(--cream) !important;
 }
 
 /* Secondary text */
 .text-warm-beige {
-    color: #B6A782 !important; /* warm beige */
+    color: var(--warm-beige) !important;
 }
 
-/* Teal accents: navigation links */
+/* Olive accents: navigation links */
 .text-olive {
-    color: #87916A !important; /* olive (but dark) */
+    color: var(--olive-accent) !important;
 }
 
 /* Black: selected filter button */
 .w3-button.gold {
-    background-color: #BB8857 !important; /* golden brown */
-    color: #17140D !important; /* blackish */
+    background-color: var(--gold) !important;
+    color: var(--black-brown) !important;
 }
 
 /* Grey and dark-grey surfaces: footer and tags */
 .olive {
-    background-color: #262A1A !important; /* olive */
-    color: #E8E1D0 !important; /* cream */
+    background-color: var(--olive) !important;
+    color: var(--cream) !important;
 }
 
 /* Button hover */
 .w3-button:hover {
-    background-color: #353C29 !important; /* light olive */
-    color: #E8E1D0 !important; /* cream */
+    background-color: var(--light-olive) !important;
+    color: var(--cream) !important;
 }
 
 .w3-button.gold:hover {
-    background-color: #BB8857 !important; /* light gold */
-    color: #17140D !important; /* almost blackish */
+    background-color: var(--gold) !important;
+    color: var(--black-brown) !important;
 }
 
 /* Hover text */
 .w3-hover-text-lime:hover {
-    color: #87916A !important; /* dark lime */
+    color: var(--olive-accent) !important;
 }
 
 /* Separators */
 hr,
 .w3-bottombar {
-    border-color: #494A36 !important; /* brown-olive */
+    border-color: var(--brown-olive) !important;
 }
