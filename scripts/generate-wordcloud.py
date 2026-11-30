@@ -65,6 +65,7 @@ ALIASES = {
     "matrices": "matrix", "models": "model",
     "parallelised": "parallelisation", "parallelized": "parallelisation",
     "optimization": "optimisation",
+    "value": "values",
 }
 
 DISPLAY = {
