@@ -13,11 +13,20 @@ body,h1,h2,h3,h4,h5,h6 {font-family:"Raleway",sans-serif}
   --black-brown: #17140D;
 }
 
+#projectGrid {
+  grid-auto-rows: 1fr;
+}
+
 .project-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
   color: inherit;
   text-decoration: none;
   height: 100%;
+}
+
+.project-card > .w3-container {
+  flex-grow: 1;
 }
 
 .project-card:hover {
