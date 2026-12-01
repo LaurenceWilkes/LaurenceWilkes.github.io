@@ -1,6 +1,6 @@
 """Generate wordcloud.json from portfolio cards and project articles.
 
-Run from anywhere: python scripts/generate_wordcloud.py
+Run from anywhere: python scripts/generate-wordcloud.py
 Requires: beautifulsoup4
 """
 
@@ -28,6 +28,8 @@ EXCLUDE = set("""
     really quite even much many different various something
     http https www com org html github
     jos stam produces new view followed due low chance produce
+    based uses represent way reduced approximately second far
+    Advent represents representing produced practice larger
 """.split())
 
 # Standard English stop words; kept locally to avoid an NLP dependency.
@@ -65,7 +67,9 @@ ALIASES = {
     "matrices": "matrix", "models": "model",
     "parallelised": "parallelisation", "parallelized": "parallelisation",
     "optimization": "optimisation",
-    "value": "values",
+    "values": "value",
+    "represents": "represent",
+    "images": "image",
 }
 
 DISPLAY = {
@@ -75,7 +79,12 @@ DISPLAY = {
     "julia": "Julia", "python": "Python", "java": "Java",
 }
 
-WORDS = re.compile(r"(?<!\w)(?:c\+\+|c#|[a-z][a-z0-9]*)(?!\w)", re.I)
+# Keep compounds and apostrophized words together. Other dashes are punctuation
+# (and may mark ranges), so they continue to separate words.
+WORDS = re.compile(
+    r"(?<!\w)(?:c\+\+|c#|[a-z][a-z0-9]*(?:[-\u2010\u2011][a-z][a-z0-9]*)*(?:['\u2019][a-z]+)?)(?!\w)",
+    re.I,
+)
 TEX = re.compile(r"\\\[.*?\\\]|\\\(.*?\\\)|\$\$.*?\$\$|\$[^$]*\$", re.S)
 UNWANTED = "script, style, noscript, template, iframe, svg, canvas, pre, code, math"
 IGNORED = STOPWORDS | EXCLUDE
@@ -84,7 +93,15 @@ IGNORED = STOPWORDS | EXCLUDE
 def count_words(text):
     counts = Counter()
     for match in WORDS.finditer(TEX.sub(" ", text).casefold()):
-        word = ALIASES.get(match.group(), match.group())
+        word = match.group().replace("\u2010", "-").replace("\u2011", "-")
+        word = word.replace("\u2019", "'")
+        if "'" in word:
+            base, _, suffix = word.partition("'")
+            # Drop contractions altogether; retain the name in possessives.
+            if suffix != "s" or base in STOPWORDS or base == "let":
+                continue
+            word = base
+        word = ALIASES.get(word, word)
         if (len(word) >= 3 or word in {"c++", "c#"}) and word not in IGNORED:
             counts[word] += 1
     return counts
@@ -135,7 +152,7 @@ def main():
 
         for word in title_counts.keys() | desc_counts.keys() | body_counts.keys():
             scores[word] += (
-                4 * (word in title_counts)
+                2 * (word in title_counts)
                 + 2 * math.log2(1 + desc_counts[word])
                 + math.log2(1 + min(body_counts[word], 20))
             )

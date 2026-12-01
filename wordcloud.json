@@ -1,91 +1,67 @@
 [
   [
     "simulation",
-    18.42
+    16.42
   ],
   [
-    "values",
+    "value",
     16.18
   ],
   [
     "colour",
-    12.98
+    10.98
   ],
   [
     "equation",
-    12.91
+    10.91
   ],
   [
     "set",
-    12.49
+    10.49
   ],
   [
     "point",
     10.17
   ],
   [
-    "Julia",
-    9.81
-  ],
-  [
     "time",
-    9.42
-  ],
-  [
-    "fluid",
-    8.81
-  ],
-  [
-    "ASCII",
-    8.75
-  ],
-  [
-    "uses",
-    8.49
+    9.17
   ],
   [
     "step",
     8.39
   ],
   [
-    "art",
-    8.17
-  ],
-  [
     "C++",
     8.17
   ],
   [
-    "parallelisation",
-    8.17
+    "image",
+    7.98
   ],
   [
-    "pixel",
-    8.09
-  ],
-  [
-    "stable",
-    8.0
+    "Julia",
+    7.81
   ],
   [
     "number",
     7.81
   ],
   [
-    "concertina",
-    7.17
-  ],
-  [
-    "clustering",
-    7.0
+    "pixel",
+    7.67
   ],
   [
     "GPU",
     7.0
   ],
   [
-    "ripple",
-    7.0
+    "fluid",
+    6.81
+  ],
+  [
+    "ASCII",
+    6.75
   ],
   [
     "source",
@@ -100,23 +76,27 @@
     6.46
   ],
   [
+    "art",
+    6.17
+  ],
+  [
+    "parallelisation",
+    6.17
+  ],
+  [
     "update",
     6.17
   ],
   [
-    "image",
-    5.98
+    "stable",
+    6.0
   ],
   [
     "vector",
-    5.91
+    5.64
   ],
   [
-    "means",
-    5.58
-  ],
-  [
-    "second",
+    "k-means",
     5.58
   ],
   [
@@ -124,23 +104,11 @@
     5.58
   ],
   [
-    "produced",
-    5.49
-  ],
-  [
-    "way",
-    5.49
-  ],
-  [
     "surface",
     5.46
   ],
   [
     "algorithm",
-    5.39
-  ],
-  [
-    "represents",
     5.39
   ],
   [
@@ -152,11 +120,7 @@
     5.32
   ],
   [
-    "approximately",
-    5.17
-  ],
-  [
-    "based",
+    "concertina",
     5.17
   ],
   [
@@ -164,39 +128,75 @@
     5.09
   ],
   [
-    "advent",
+    "clustering",
     5.0
   ],
   [
-    "difference",
-    5.0
-  ],
-  [
-    "finite",
-    5.0
-  ],
-  [
-    "images",
-    5.0
-  ],
-  [
-    "represent",
-    5.0
-  ],
-  [
-    "solutions",
-    5.0
-  ],
-  [
-    "underlying",
-    5.0
-  ],
-  [
-    "web",
+    "ripple",
     5.0
   ],
   [
     "approximation",
     4.91
+  ],
+  [
+    "shader",
+    4.81
+  ],
+  [
+    "interact",
+    4.58
+  ],
+  [
+    "version",
+    4.58
+  ],
+  [
+    "WebGPU",
+    4.58
+  ],
+  [
+    "field",
+    4.39
+  ],
+  [
+    "velocity",
+    4.39
+  ],
+  [
+    "accurate",
+    4.32
+  ],
+  [
+    "rgb",
+    4.32
+  ],
+  [
+    "iteration",
+    4.17
+  ],
+  [
+    "difference",
+    4.0
+  ],
+  [
+    "finite",
+    4.0
+  ],
+  [
+    "palette",
+    4.0
+  ],
+  [
+    "rendering",
+    4.0
+  ],
+  [
+    "repeated",
+    4.0
+  ],
+  [
+    "steps",
+    4.0
   ]
 ]
