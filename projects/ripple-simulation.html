@@ -88,14 +88,14 @@
 
     <details>
       <summary>
-      We use the update rule
+      Writing \(h_{i, j}^n \approx h(i \Delta x, j \Delta y, n \Delta t)\), we use the update rule
       \[
       h_{i, j}^{n + 1} = 2h_{i, j}^n - h_{i, j}^{n - 1} + c^2 \Delta t^2 \, \nabla_h^2 h_{i, j}^n
       .
       \]
       </summary>
       <p>
-      Writing \(h_{i, j}^n \approx h(i \Delta x, j \Delta y, n \Delta t)\), we can approximate the Laplacian as
+      We can approximate the Laplacian as
       \[
       \nabla_h^2 h_{i, j}^n
       =
@@ -104,12 +104,13 @@
       \frac{h_{i, j + 1}^n - 2h_{i, j}^n + h_{i, j - 1}^n}{\Delta y^2}
       ,
       \]
-      with \(\nabla_h^2\) representing this discrete Laplacian,
+      with \(\nabla_h^2\) representing this discrete Laplacian operator,
       and the second-order time derivative as
       \[
       \frac{h_{i, j}^{n + 1} - 2h_{i, j}^n + h_{i, j}^{n - 1}}{\Delta t^2}
       .
       \]
+      Putting these together gives the update rule above.
       </p>
     </details>
 
