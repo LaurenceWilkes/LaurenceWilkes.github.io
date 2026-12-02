@@ -17,6 +17,29 @@ body,h1,h2,h3,h4,h5,h6 {font-family:"Raleway",sans-serif}
   grid-auto-rows: 1fr;
 }
 
+.social-links a {
+  text-decoration: none;
+}
+
+.site-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask: var(--icon-image) center / contain no-repeat;
+}
+
+.site-icon-github { --icon-image: url("images/icons/github.svg"); }
+.site-icon-linkedin { --icon-image: url("images/icons/linkedin.svg"); }
+.site-icon-school { --icon-image: url("images/icons/school.svg"); }
+.site-icon-layout-grid { --icon-image: url("images/icons/layout-grid.svg"); }
+.site-icon-user { --icon-image: url("images/icons/user.svg"); }
+.site-icon-menu { --icon-image: url("images/icons/menu.svg"); }
+.site-icon-integral { --icon-image: url("images/icons/integral.svg"); }
+.site-icon-music { --icon-image: url("images/icons/music.svg"); }
+.site-icon-terminal { --icon-image: url("images/icons/terminal.svg"); }
+
 .project-card {
   display: flex;
   flex-direction: column;

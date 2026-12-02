@@ -6,7 +6,6 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="w3styles.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.50.0/dist/tabler-icons.min.css">
 <link rel="stylesheet" href="theme.css">
 
 
@@ -21,17 +20,22 @@
     <p class="text-warm-beige">Applied mathematician - interested in scientific computing, mathematical modelling, numerical algorithms, and HPC</p>
   </div>
   <div class="w3-bar-block">
-    <a href="#projects" onclick="w3_close()" class="w3-bar-item w3-button w3-padding text-olive"><i class="ti ti-layout-grid icon-fw w3-margin-right"></i>Posts and projects</a>
-    <a href="#about" onclick="w3_close()" class="w3-bar-item w3-button w3-padding"><i class="ti ti-user icon-fw w3-margin-right"></i>About</a>
+    <a href="#projects" onclick="w3_close()" class="w3-bar-item w3-button w3-padding text-olive"><span class="site-icon site-icon-layout-grid w3-margin-right" aria-hidden="true"></span>Posts and projects</a>
+    <a href="#about" onclick="w3_close()" class="w3-bar-item w3-button w3-padding"><span class="site-icon site-icon-user w3-margin-right" aria-hidden="true"></span>About</a>
   </div>
-  <div class="w3-panel w3-large">
-    <a href="https://linkedin.com/in/laurence-wilkes" target="_blank">
-      <i class="ti ti-brand-linkedin w3-hover-opacity"></i>
+  <div class="w3-panel w3-large social-links">
+    <a href="https://linkedin.com/in/laurence-wilkes" target="_blank" aria-label="LinkedIn">
+      <span class="site-icon site-icon-linkedin w3-hover-opacity" aria-hidden="true"></span>
     </a>
     &nbsp;
     &nbsp;
-    <a href="https://github.com/laurencewilkes" target="_blank">
-      <i class="ti ti-brand-github w3-hover-opacity"></i>
+    <a href="https://github.com/laurencewilkes" target="_blank" aria-label="GitHub">
+      <span class="site-icon site-icon-github w3-hover-opacity" aria-hidden="true"></span>
+    </a>
+    &nbsp;
+    &nbsp;
+    <a href="https://scholar.google.be/citations?user=QpYLfTYAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar" title="Google Scholar">
+      <span class="site-icon site-icon-school w3-hover-opacity" aria-hidden="true"></span>
     </a>
   </div>
 </nav>
@@ -45,20 +49,20 @@
   <!-- Header -->
   <header id="projects">
     <a href="#"><img src="/images/RiceFields.webp" alt="Profile" class="w3-circle w3-right w3-margin w3-hide-large w3-hover-opacity" style="width:65px"></a>
-    <button class="w3-button w3-hide-large w3-xxlarge w3-hover-text-lime" onclick="w3_open()"><i class="ti ti-menu-2"></i></button>
+    <button class="w3-button w3-hide-large w3-xxlarge w3-hover-text-lime" onclick="w3_open()" aria-label="Open menu"><span class="site-icon site-icon-menu" aria-hidden="true"></span></button>
     <div class="w3-container">
       <h1><b>Posts and projects</b></h1>
       <div class="w3-section w3-bottombar w3-padding-16">
         <span class="w3-margin-right">Filter:</span>
         <button class="w3-button gold project-filter" data-filter="all" aria-pressed="true">All</button>
         <button class="w3-button dark-olive project-filter" data-filter="maths" aria-pressed="false">
-          <i class="ti ti-math-integral w3-margin-right"></i>Maths
+          <span class="site-icon site-icon-integral w3-margin-right" aria-hidden="true"></span>Maths
         </button>
         <button class="w3-button dark-olive project-filter" data-filter="music" aria-pressed="false">
-          <i class="ti ti-music w3-margin-right"></i>Music
+          <span class="site-icon site-icon-music w3-margin-right" aria-hidden="true"></span>Music
         </button>
         <button class="w3-button dark-olive project-filter" data-filter="programming" aria-pressed="false">
-          <i class="ti ti-terminal-2 w3-margin-right"></i>Programming
+          <span class="site-icon site-icon-terminal w3-margin-right" aria-hidden="true"></span>Programming
         </button>
       </div>
     </div>
