@@ -30,6 +30,7 @@ EXCLUDE = set("""
     jos stam produces new view followed due low chance produce
     based uses represent way reduced approximately second far
     Advent represents representing produced practice larger
+    topics dye frac key day yCbCr ycbcr
 """.split())
 
 # Standard English stop words; kept locally to avoid an NLP dependency.
@@ -70,6 +71,7 @@ ALIASES = {
     "values": "value",
     "represents": "represent",
     "images": "image",
+    "colours": "colour",
 }
 
 DISPLAY = {
