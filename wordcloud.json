@@ -1,11 +1,11 @@
 [
   [
-    "simulation",
-    16.42
-  ],
-  [
     "value",
     16.18
+  ],
+  [
+    "simulation",
+    12.08
   ],
   [
     "colour",
@@ -16,52 +16,36 @@
     10.91
   ],
   [
-    "set",
-    10.49
-  ],
-  [
-    "point",
-    10.17
-  ],
-  [
     "time",
     9.17
+  ],
+  [
+    "number",
+    8.39
   ],
   [
     "step",
     8.39
   ],
   [
-    "C++",
+    "set",
+    8.32
+  ],
+  [
+    "point",
     8.17
   ],
   [
-    "image",
-    7.98
-  ],
-  [
-    "Julia",
-    7.81
-  ],
-  [
-    "number",
-    7.81
+    "algorithm",
+    8.13
   ],
   [
     "pixel",
     7.67
   ],
   [
-    "GPU",
-    7.0
-  ],
-  [
     "fluid",
     6.81
-  ],
-  [
-    "ASCII",
-    6.75
   ],
   [
     "source",
@@ -72,44 +56,48 @@
     6.51
   ],
   [
-    "problem",
-    6.46
-  ],
-  [
-    "art",
+    "C++",
     6.17
   ],
   [
-    "parallelisation",
+    "GPU",
     6.17
   ],
   [
-    "update",
-    6.17
+    "rendering",
+    6.0
   ],
   [
     "stable",
     6.0
   ],
   [
+    "image",
+    5.98
+  ],
+  [
+    "Julia",
+    5.81
+  ],
+  [
+    "space",
+    5.81
+  ],
+  [
+    "solution",
+    5.75
+  ],
+  [
     "vector",
     5.64
   ],
   [
+    "ASCII",
+    5.58
+  ],
+  [
     "k-means",
     5.58
-  ],
-  [
-    "solution",
-    5.58
-  ],
-  [
-    "surface",
-    5.46
-  ],
-  [
-    "algorithm",
-    5.39
   ],
   [
     "jpeg",
@@ -120,7 +108,7 @@
     5.32
   ],
   [
-    "concertina",
+    "light",
     5.17
   ],
   [
@@ -128,11 +116,19 @@
     5.09
   ],
   [
+    "advent",
+    5.0
+  ],
+  [
     "clustering",
     5.0
   ],
   [
-    "ripple",
+    "method",
+    5.0
+  ],
+  [
+    "underlying",
     5.0
   ],
   [
@@ -144,7 +140,11 @@
     4.81
   ],
   [
-    "interact",
+    "problem",
+    4.58
+  ],
+  [
+    "update",
     4.58
   ],
   [
@@ -156,6 +156,10 @@
     4.58
   ],
   [
+    "ycbcr",
+    4.58
+  ],
+  [
     "field",
     4.39
   ],
@@ -164,7 +168,7 @@
     4.39
   ],
   [
-    "accurate",
+    "reflected",
     4.32
   ],
   [
@@ -176,7 +180,7 @@
     4.17
   ],
   [
-    "difference",
+    "concertina",
     4.0
   ],
   [
@@ -184,19 +188,15 @@
     4.0
   ],
   [
+    "highlight",
+    4.0
+  ],
+  [
+    "numerical",
+    4.0
+  ],
+  [
     "palette",
-    4.0
-  ],
-  [
-    "rendering",
-    4.0
-  ],
-  [
-    "repeated",
-    4.0
-  ],
-  [
-    "steps",
     4.0
   ]
 ]
