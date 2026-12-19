@@ -1,1 +1,4 @@
 **/*.jpg
+/.location-recovery/
+/travel/locations.tmp
+/travel/.locations-*.bak

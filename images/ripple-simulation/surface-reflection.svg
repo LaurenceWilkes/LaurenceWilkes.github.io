@@ -1,107 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"
-     viewBox="-255 -235 510 320" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-255 -235 510 300"
+     stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title desc">
   <title id="title">Specular reflection from a surface</title>
-  <desc id="desc">
-  Incident and reflected light make equal angles with the local surface normal. The reflected ray points nearly vertically.
-  </desc>
+  <desc id="desc">The direction towards the light source and the reflected ray make equal angles with the surface normal. A dashed line projects the reflected ray onto the vertical axis.</desc>
 
   <defs>
     <style>
-      text { font: 13px system-ui, sans-serif; fill: #697360; }
-      .math { font: italic 19px "Cambria math", Georgia, serif; }
-      .surface { stroke: #7d925e; }
-      .guide { stroke: #697360; stroke-dasharray: 4 5; }
-      .ray { stroke: #FED395; }
-      .ray-text, .ray-tip { fill: #FED395; }
-      .normal { stroke: #537b66; }
-      .normal-text, .normal-tip { fill: #537b66; }
-      .guide-tip { fill: #697360; }
-      .point { fill: #343e2c; }
-      .line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      text { font: italic 22px "Cambria Math", Georgia, serif; fill: currentColor; }
+      .line { fill: none; stroke: currentColor; }
+      .ray { color: #fed395; }
+      .normal { color: #fb8761; }
+      .guide { color: #ad9bb7; }
     </style>
 
-    <!-- Arrowheads share a fixed size, independent of line width. -->
-    <path id="arrow" d="M0 -3.5 L9 0 L0 3.5 Z"/>
-    <marker id="ray-arrow" viewBox="0 -4 10 8" refX="2" refY="0"
-            markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-      <use xlink:href="#arrow" class="ray-tip"/>
+    <path id="arrowhead" d="M1 1 L13 6 L1 11 L4 6 Z" fill="currentColor"/>
+    <marker id="ray-arrow" viewBox="0 0 14 12" refX="9" refY="6"
+            markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <use href="#arrowhead" class="ray"/>
     </marker>
-    <marker id="normal-arrow" viewBox="0 -4 10 8" refX="2" refY="0"
-            markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-      <use xlink:href="#arrow" class="normal-tip"/>
+    <marker id="normal-arrow" viewBox="0 0 14 12" refX="9" refY="6"
+            markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <use href="#arrowhead" class="normal"/>
     </marker>
-    <marker id="guide-arrow" viewBox="0 -4 10 8" refX="2" refY="0"
-            markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-      <use xlink:href="#arrow" class="guide-tip"/>
+    <marker id="axis-arrow" viewBox="0 0 14 12" refX="9" refY="6"
+            markerWidth="10.5" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <use href="#arrowhead" class="guide"/>
     </marker>
 
-    <!-- A 30-degree angle with radius 55 -->
-    <g id="angle" class="line ray" stroke-width="1.3">
-      <path d="M0 -55 A55 55 0 0 1 27.5 -47.6314"/>
-      <path d="M0 -59 V-51" transform="rotate(15)"/>
+    <g id="angle" class="line ray" stroke-width="1.7">
+      <path d="M0 -66 A66 66 0 0 1 33 -57.1577"/>
+      <path d="M0 -70 V-62" transform="rotate(15)"/>
     </g>
-
-    <!-- Local surface: tangent at the origin has slope -tan(18 degrees). -->
-    <path id="profile" d="M-230 24
-      C-180 -3 -133 65 -81 42
-      S-30 9.7476 0 0
-      S60 -13 92 -3
-      S175 43 230 22"/>
   </defs>
 
-  <!--
-    The reflection point is (0,0). 
-    SVG angles are clockwise from the upward direction:
-      normal = -18 degrees
-      source = -18 - 30 = -48 degrees
-      reflection = -18 + 30 = 12 degrees
-    All three directions are drawn using rotations of vertical lines.
-  -->
+  <!-- The tangent at the reflection point is tilted 18 degrees from horizontal. -->
+  <path d="M-111 0 H111" transform="rotate(-18)" class="guide line"
+        stroke-width="1.4" stroke-dasharray="4 5"/>
+  <path d="M-230 24 C-180 -3 -133 65 -81 42 S-30 9.7476 0 0
+           S60 -13 92 -3 S175 43 230 22"
+        fill="none" stroke="#b73779" stroke-width="3"/>
 
-  <!-- Curved surface and its local tangent. -->
-  <use xlink:href="#profile" class="surface line" stroke-width="2.5"/>
-  <path d="M-100 0 H100" transform="rotate(-18)"
-        class="guide line" stroke-width="1.3"/>
-  <!--<text x="104" y="-35">Tangent</text>-->
-  <!--<text x="183" y="54">Surface</text>-->
-
-  <!-- Vertical view and the vertical projection of the reflected ray.
-       For a ray of length 194, its tip is (194 sin 12, -194 cos 12). -->
-  <g class="guide line" stroke-width="1.3">
-    <path d="M0 0 V-207" marker-end="url(#guide-arrow)"/>
-    <path d="M0 -195 H40" stroke-dasharray="3 4"/>
+  <!-- The reflected arrow tip is 194 units from the origin, at 12 degrees from vertical. -->
+  <g class="guide line" stroke-width="1.4" stroke-dasharray="4 5">
+    <path d="M0 0 V-50"/>
+    <path d="M0 -76 V-207" marker-end="url(#axis-arrow)"/>
+    <path d="M0 -189.76 H40.33"/>
   </g>
-  <!--<text x="-9" y="-216" text-anchor="end">Vertical view</text>-->
-  <text x="9" y="-216" class="math">z</text>
+  <text x="9" y="-211" class="guide">z</text>
 
-  <!-- Incident light travels from the source towards the origin (-s). -->
-  <g transform="rotate(-48)" class="ray line" stroke-width="2.3">
-    <path d="M0 0 V-189" marker-end="url(#ray-arrow)"/>
-    <g transform="translate(0 -211) rotate(20)" stroke-width="1.4">
-      <circle r="8" fill="none"/>
+  <!-- s points towards the light source. -->
+  <g transform="rotate(-48)" class="ray line">
+    <path d="M0 0 V-185" stroke-width="2.6" marker-end="url(#ray-arrow)"/>
+    <g transform="translate(0 -214) rotate(20)" stroke-width="1.6">
+      <circle r="8"/>
       <path d="M0 -13 V-18 M0 13 V18 M-13 0 H-18 M13 0 H18"/>
-      <g transform="rotate(45)">
-        <path d="M0 -13 V-18 M0 13 V18 M-13 0 H-18 M13 0 H18"/>
-      </g>
+      <path d="M0 -13 V-18 M0 13 V18 M-13 0 H-18 M13 0 H18" transform="rotate(45)"/>
     </g>
   </g>
-  <!--<text x="-125" y="-76" class="ray-text" text-anchor="end">Incident light</text>-->
-  <text x="-125" y="-80" class="math ray-text" text-anchor="end">s</text>
+  <text x="-121" y="-85" class="ray" text-anchor="end">s</text>
 
-  <!-- Normal -->
-  <path d="M0 0 V-143" transform="rotate(-18)" class="normal line" stroke-width="2.3" marker-end="url(#normal-arrow)"/>
-  <text x="-53" y="-145" class="math normal-text" text-anchor="end">n</text>
-  <!--<text x="-53" y="-128" class="normal-text" text-anchor="end">Normal</text>-->
+  <path d="M0 0 V-143" transform="rotate(-18)" class="normal line"
+        stroke-width="2.6" marker-end="url(#normal-arrow)"/>
+  <text x="-54" y="-142" class="normal" text-anchor="end">n</text>
 
-  <!-- Reflected light -->
-  <path d="M0 0 V-194" transform="rotate(12)"
-        class="ray line" stroke-width="2.3" marker-end="url(#ray-arrow)"/>
-  <text x="53" y="-192" class="math ray-text">r</text>
-  <!--<text x="53" y="-175" class="ray-text">Reflected light</text>-->
+  <path d="M0 0 V-190" transform="rotate(12)" class="ray line"
+        stroke-width="2.6" marker-end="url(#ray-arrow)"/>
+  <text x="53" y="-188" class="ray">r</text>
 
-  <!-- Equal angles: identical arcs, rotated onto each side of the normal. -->
-  <use xlink:href="#angle" transform="rotate(-48)"/>
-  <use xlink:href="#angle" transform="rotate(-18)"/>
-  <circle r="3" class="point"/>
+  <!-- The source and reflection directions are each 30 degrees from the normal. -->
+  <use href="#angle" transform="rotate(-48)"/>
+  <use href="#angle" transform="rotate(-18)"/>
+  <circle r="3.5" fill="#fed395" stroke="#101213" stroke-width="1.25"/>
 </svg>
