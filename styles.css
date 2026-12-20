@@ -165,7 +165,7 @@ html:not(.home) #ascii { opacity: .6; }
   min-height: 100dvh;
 }
 
-.home main { margin-block: clamp(1.25rem, 29vh - 7rem, 17rem) 0; }
+.home main { margin-block: clamp(1.25rem, 24vh - 7rem, 17rem) 0; }
 .home footer { margin-top: auto; }
 
 @media (max-height: 480px) {
