@@ -7,6 +7,21 @@
   <title>Stable fluids: the underlying equations - Laurence Wilkes</title>
   <link rel="icon" href="../../favicon.svg">
   <link rel="stylesheet" href="../../styles.css">
+  <script>
+    window.MathJax = {
+      tex: {
+        macros: {
+          bsu: "\\boldsymbol{u}",
+          bsf: "\\boldsymbol{f}",
+          bsq: "\\boldsymbol{q}",
+          bsx: "\\boldsymbol{x}",
+          calP: "\\mathcal{P}",
+          bs: ["\\boldsymbol{#1}", 1],
+          pd: ["\\frac{\\partial #1}{\\partial #2}", 2]
+        }
+      }
+    };
+  </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
 </head>
 <body>
@@ -27,11 +42,6 @@
       Jos Stam's <a href="https://graphics.cs.cmu.edu/nsp/course/15-464/Fall09/papers/StamFluidforGames.pdf" target="_blank" rel="noopener noreferrer">Real-Time Fluid Dynamics for Games</a> gives a remarkably short implementation of a semi-Lagrangian fluid simulation.
       I was interested in how the code relates to Navier&ndash;Stokes, so I thought I'd work backwards starting from the implementation.
       </p>
-      <!--
-      <p>
-        This explores the numerical methods underlying Jos Stam's <a href="https://graphics.cs.cmu.edu/nsp/course/15-464/Fall09/papers/StamFluidforGames.pdf" target="_blank" rel="noopener noreferrer">Real-Time Fluid Dynamics for Games</a> and implements a two-dimensional semi-Lagrangian fluid simulation.
-      </p>
-      -->
       <p>
         The method is intended for real-time applications such as for computer games or in lower-end hardware and so the specific solution techniques are geared towards a low-cost simulation whilst still maintaining stability at a larger time-step to distance-step ratio.
 
@@ -45,7 +55,6 @@
 
       <p>
         At each step of the simulation, the source is added (both to the dye matrix and to the velocity matrix), then a repeated pattern of operations is applied to the field.
-        The velocity <b>diffuses</b>, <b>projects</b>, <b>advects</b>, and then <b>projects</b> again, and the dye concentration simply <b>diffuses</b> and then <b>advects</b> at each time step.
       </p>
 
       <section class="fluid-diagrams" aria-label="Fluid simulation step diagrams">
@@ -104,10 +113,15 @@
       </p>
       <pre><code>d0[i, j] = d[i, j] - dt * diff * N * N * (d[i-1, j] + d[i+1, j] + d[i, j-1] + d[i, j+1] - 4*d[i, j])</code></pre>
       <p>
-        Where <code>d0</code> and <code>d</code> are the current and future values respectively, of the quantity which we are diffusing (one of the components of velocity or an RGB dye value).
-        The value <code>dt</code> is the timestep, <code>N</code> is the number of cells on each row or column, and <code>diff</code> is a constant dictating either the viscosity (for velocities) or the diffusion rate (for dyes).
+        Here, <code>d0</code> and <code>d</code> are the current and future values respectively, of the quantity which we are diffusing (one of the components of velocity or an RGB dye value).
+        The value <code>dt</code> is the time step, <code>N</code> is the number of cells on each row or column, and <code>diff</code> is a constant dictating either the viscosity (for velocities) or the diffusion rate (for dyes).
       </p>
 
+      <details>
+        <summary>
+          The time derivative \(\pd{d}{t}\) is represented by <code>(d[i, j] - d0[i, j]) / dt</code> at each point \((i, j)\), and the Laplacian \(\nabla^2 f\) is discretised using the 5-point stencil
+          <pre><code>N * N * (d[i-1, j] + d[i+1, j] + d[i, j-1] + d[i, j+1] - 4 * d[i, j]).</code></pre>
+        </summary>
       <p>
         For a small distance \(h > 0\) and a sufficiently smooth function \(f\), an approximation of the second derivative is
         \[
@@ -124,23 +138,23 @@
           \frac{f(x + h, y) + f(x - h, y) + f(x, y + h) + f(x, y - h) - 4f(x, y)}{h^2} + O(h^2)
         \end{align*}
       </p>
+      </details>
 
       <p>
-        By rearranging, we can see that the diffusion step is a finite difference solution of the equation
+        By rearranging, this implies that the diffusion step is a finite difference solution of the equation
         \[
-          \frac{\partial d}{\partial t}
+          \pd{d}{t}
           = \mu \nabla^2 d
           ,
         \]
         where \(\mu\) represents the constant <code>diff</code> which will be the kinematic viscosity \(\nu\) for the velocity and a diffusion parameter \(\kappa\) for dye concentrations.
-
-        The time derivative is represented by <code>(d[i, j] - d0[i, j]) / dt</code> at each point \((i, j)\), and the Laplacian is discretised using the 5-point stencil
       </p>
-      <pre><code>N * N * (d[i-1, j] + d[i+1, j] + d[i, j-1] + d[i, j+1] - 4 * d[i, j]).</code></pre>
+
       <p>
         Instead of being a simple update step where only the new value for <code>d[i, j]</code> appears in the equation, the equation creates a linear system which is approximated via Gauss&ndash;Seidel iterations which will certainly converge due to the fact that the matrix of the system is strictly diagonally dominant.
         <!--For our purposes though, a finite number of iterations is perfectly sufficient for a good approximation.-->
       </p>
+
       <p>
         Interestingly, if the domain is taken to be toroidal (the left and right connect and the top and bottom connect with periodic boundary conditions), then the matrix is circulant and so can be solved exactly utilising DFTs in only \(O(N^2 \log(N))\).
       </p>
@@ -190,59 +204,57 @@ j' = j - N * dt * v[i, j];</code></pre>
       </figure>
 
       <p>
-        The four closest grid points to <code>[i', j']</code> (shown in magenta above) are then combined using bilinear interpolation to estimate the value of \(d\) at that position. This value is assigned to <code>d[i, j]</code>.
+        The four grid points surrounding <code>[i', j']</code> (shown in magenta above) are then combined using bilinear interpolation to estimate the value of \(d\) at that position. This value is assigned to <code>d[i, j]</code>.
       </p>
 
       <p>
-      In order to frame this mathematically, we assume the vector-valued function of time \(\boldsymbol{q}(t)\) denotes a position at each point in time.
-      We assume it represents the location of a small "particle" which is carried by the fluid and so should satisfy
-      \[
-      \frac{\mathrm{d}\boldsymbol{q}}{\mathrm{d} t}(t) = \boldsymbol{u}(\boldsymbol{q}(t), t)
-        ,
-      \]
-      where we use \(\boldsymbol{u}(\boldsymbol{x}, t)\) to represent the velocity vector at time \(t\) and 2D position \(\boldsymbol{x}\).
+        To see how this relates to the advection equation, consider a particle carried by the fluid. Its position \(\boldsymbol q(t)\) satisfies
+        \[
+        \frac{\mathrm{d}\bsq}{\mathrm{d} t}(t) = \bsu(\bsq(t), t)
+          ,
+        \]
+        where we use \(\bsu(\bsx, t)\) to represent the velocity vector at time \(t\) and 2D position \(\bsx\).
       </p>
 
       <p>
-      If we assume that the function \(\boldsymbol{q}(t)\) represents a path which reaches the point represented by <code>[i, j]</code> at the end of a time step, then the advection step is a way of updating the value of the field based on the equation
+      During the advection step, the value \(d\) (velocity or dye concentration) carried by the particle remains constant and so
       \[
-        \frac{\mathrm{d}}{\mathrm{d} t} d(\boldsymbol{q}(t), t) = 0
+        \frac{\mathrm{d}}{\mathrm{d} t} d(\bsq(t), t) = 0
         .
       \]
-      </p>
-      <p>
-      We write the scalar field as \(d(\boldsymbol{x}, t)\), making its dependence on both position and time explicit.
+      We write the scalar field as \(d(\bsx, t)\), making its dependence on both position and time explicit.
       </p>
       <p>
       By expanding this equation we get
       \begin{align*}
-        \frac{\mathrm{d}}{\mathrm{d} t} d(\boldsymbol{q}(t), t)
+        \frac{\mathrm{d}}{\mathrm{d} t} d(\bsq(t), t)
         &=
-        \frac{\partial d}{\partial t} + \frac{\mathrm{d} q_1}{\mathrm{d} t} \frac{\partial d}{\partial x} + \frac{\mathrm{d} q_2}{\mathrm{d} t} \frac{\partial d}{\partial y}
+        \pd{d}{t} + \frac{\mathrm{d} q_1}{\mathrm{d} t} \pd{d}{x} + \frac{\mathrm{d} q_2}{\mathrm{d} t} \pd{d}{y}
         \\
         &=
-        \frac{\partial d}{\partial t} + \boldsymbol{u} \cdot \nabla d
+        \pd{d}{t} + \bsu \cdot \nabla d
         .
       \end{align*}
-      Which produces the more familiar form of the advection equation
+      This gives the more familiar form of the advection equation
       \[
-        \frac{\partial d}{\partial t}
-        + \boldsymbol{u} \cdot \nabla d = 0
+        \pd{d}{t}
+        + \bsu \cdot \nabla d = 0
         .
       \]
+      In this way, the advection step is solved by the method of characteristics.
       </p>
 
       <h3>Projection</h3>
 
       <p>
-        The projection step starts off by utilising two new temporary scalar fields, <code>div</code> and <code>p</code>.
+        The projection step starts off by using two new temporary scalar fields, <code>div</code> and <code>p</code>.
       </p>
       <p>
         Each cell in <code>div</code> is defined by
       </p>
       <pre><code>div[i, j] = 0.5 * h * (u[i+1, j] - u[i-1, j] + v[i, j+1] - v[i, j-1]);</code></pre>
       <p>
-        which implies that <code>div</code> represents the discrete divergence field of \(\boldsymbol{u}\) multiplied by \(h^2\), where \(h = 1/N\).
+        which implies that <code>div</code> represents the discrete divergence field of \(\bsu\) multiplied by \(h^2\), where \(h = 1/N\).
       </p>
       <p>
         Gauss&ndash;Seidel iterations are used again, this time to solve the system
@@ -252,7 +264,7 @@ j' = j - N * dt * v[i, j];</code></pre>
         for the array <code>p</code>.
         In this case though, unlike the diffusion step above, we are solving the Poisson equation
         \[
-          h^2 \, \nabla^2 p = h^2 \, \nabla \cdot \boldsymbol{u}
+          h^2 \, \nabla^2 p = h^2 \, \nabla \cdot \bsu
           ,
         \]
         for a field \(p\).
@@ -265,27 +277,27 @@ j' = j - N * dt * v[i, j];</code></pre>
       <pre><code>u[IX(i,j)] -= 0.5*(p[IX(i+1,j)]-p[IX(i-1,j)])/h;
 v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
       <p>
-        implying that the velocities are replaced with \(\boldsymbol{u}^* = \boldsymbol{u} - \nabla p\).
+        implying that the velocities are replaced with \(\bsu^* = \bsu - \nabla p\).
       </p>
       <p>
         The reasoning behind these steps becomes clear when taking the divergence of this new quantity
         \[
           \begin{aligned}
-            \nabla \cdot \boldsymbol{u}^*
+            \nabla \cdot \bsu^*
             &=
-            \nabla \cdot (\boldsymbol{u} - \nabla p)
+            \nabla \cdot (\bsu - \nabla p)
             \\
             &=
-            \nabla \cdot \boldsymbol{u} - \nabla^2 p
+            \nabla \cdot \bsu - \nabla^2 p
             \\
             &=
             0
             .
           \end{aligned}
         \]
-        The projection step has succeeded in replacing the velocity field with one that is (approximately) divergence free, thus ensuring the condition \(\nabla \cdot \boldsymbol{u} = 0\) is met.
+        The projection step has succeeded in replacing the velocity field with one that is (approximately) divergence free, thus ensuring the condition \(\nabla \cdot \bsu = 0\) is met.
 
-        This projection is due to Helmholtz&ndash;Hodge, which tells us that, under appropriate boundary conditions, a vector field can be decomposed into a divergence-free component and a gradient field, which here is \(\nabla p\).
+        This is an application of the Helmholtz&ndash;Hodge decomposition, which tells us that, under appropriate boundary conditions, a vector field can be decomposed into a divergence-free component and a gradient field, which here is \(\nabla p\).
       </p>
 
       <div class="hodge-viewer">
@@ -308,36 +320,57 @@ v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
         The diffusion and advection equations derived above describe the effects of viscosity and transport on the velocity field. Together with pressure and external forces, these give the incompressible Navier&ndash;Stokes equations
         \[
           \begin{aligned}
-            \frac{\partial \boldsymbol{u}}{\partial t} + (\boldsymbol{u}\cdot\nabla)\boldsymbol{u}
+            \pd{\bsu}{t} + (\bsu\cdot\nabla)\bsu
             &=
-            -\frac{1}{\rho}\nabla P + \nu \nabla^2\boldsymbol{u} + \boldsymbol{f}
+            -\frac{1}{\rho}\nabla P + \nu \nabla^2\bsu + \bsf
             ,
             \\
-            \nabla\cdot\boldsymbol{u} &= 0
+            \nabla\cdot\bsu &= 0
             .
           \end{aligned}
         \]
-        Here \(P\) is the physical pressure, \(\rho\) is the density and \(\boldsymbol{f}\) represents external forces per unit mass.
+        Here \(P\) is the physical pressure, \(\rho\) is the density and \(\bsf\) represents external forces per unit mass.
 
         In our case we will end up with an equivalent variant.
-        Denoting the projection from the projection step as \(\mathcal{P}\), we can consider the differential equation
+        Denoting the projection from the projection step as \(\calP\), we can consider the differential equation
         \[
-            \frac{\partial \boldsymbol{u}}{\partial t}
+            \pd{\bsu}{t}
             =
-            \mathcal{P} \big(\nu\nabla^2\boldsymbol{u} - (\boldsymbol{u}\cdot\nabla)\boldsymbol{u} + \boldsymbol{f}\big)
+            \calP \big(\nu\nabla^2\bsu - (\bsu\cdot\nabla)\bsu + \bsf\big)
             .
         \]
-        This is the first equation above (the momentum equation) with the projection \(\mathcal{P}\) applied to both sides, noting that \(\mathcal{P} \! \left(\frac{\partial \boldsymbol{u}}{\partial t}\right) = \frac{\partial \boldsymbol{u}}{\partial t}\) and that \(\mathcal{P} (\nabla P) = 0\).
+        This is the first equation above (the momentum equation) with the projection \(\calP\) applied to both sides, noting that \(\calP \! \left(\pd{\bsu}{t}\right) = \pd{\bsu}{t}\) and that \(\calP (\nabla P) = 0\).
 
-        So long as \(\nabla \cdot \boldsymbol{u}_0 = 0\), this equation is equivalent to uncompressable Naver&ndash;Stokes because the right-hand side is always divergence free.
+        So long as \(\nabla \cdot \bsu_0 = 0\), this equation is equivalent to the incompressible Navier&ndash;Stokes equations because the right-hand side is always divergence free.
         Taking the divergence of both sides gives
         \[
-          \frac{\partial}{\partial t} \nabla \cdot \boldsymbol{u} = 0
+          \pd{}{t} \nabla \cdot \bsu = 0
           ,
         \]
-        and so \(\nabla \cdot \boldsymbol{u}(t) = \nabla \cdot \boldsymbol{u}(0) = 0\).
+        and so \(\nabla \cdot \bsu(t) = \nabla \cdot \bsu(0) = 0\).
         A vector field solving the equation for divergence free initial conditions should remain divergence free.
       </p>
+
+      <details>
+        <summary>What happened to the pressure?</summary>
+        <p>
+          The pressure term seems to get lost when moving from the traditional form of Navier&ndash;Stokes to the projected form.
+          Taking the divergence of the momentum equation gives
+          \[
+          \begin{align*}
+            \frac{1}{\rho} \nabla^2 P
+            &= \nabla \cdot \left( \nu \nabla^2 \bsu - (\bsu \cdot \nabla) \bsu + \bsf \right) \\
+            &= \nabla \cdot \bsf - \nabla \cdot ((\bsu \cdot \nabla) \bsu)
+            ,
+          \end{align*}
+          \]
+          where we use \(\nabla \cdot \pd{\bsu}{t} = 0\) and \(\nabla \cdot \nabla^2 \bsu = \nabla^2 (\nabla \cdot \bsu) = 0\).
+        </p>
+        <p>
+          The pressure, as a solution to this Poisson equation, is unique up to a constant which doesn't depend on space and so the gradient is entirely determined by the velocity and external forces at any given instant.
+          In fact, the gradient correction from the projection step is precisely \(\frac{1}{\rho} \nabla P\) and so the pressure acts as a Lagrange multiplier ensuring the velocity remains divergence free.
+        </p>
+      </details>
 
       <p>
         We now consider how the individual terms are handled by the numerical method.
@@ -352,9 +385,13 @@ v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
         This approach is known as operator splitting.
       </p>
 
+      <p>
+      Ignoring spatial discretisation and assuming that the linear systems are solved exactly, we can get some idea of the accuracy of the splitting by expanding a single time step.
+      </p>
+
       <details>
         <summary>
-          The dye time step produces \(d^{n + 1} = d^n + \Delta t (\kappa \nabla^2 d^n  - \boldsymbol{u}^n \cdot \nabla d^n + S_d) + O(\Delta t^2)\)
+          The dye time step produces \(d^{n + 1} = d^n + \Delta t (\kappa \nabla^2 d^n  - \bsu^n \cdot \nabla d^n + S_d) + O(\Delta t^2)\)
         </summary>
         <p>
           At the \(n^\text{th}\) time step, the source is first added to the dye field, followed by the diffusion step, producing an intermediate field \(d^*\).
@@ -366,24 +403,24 @@ v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
           using the approximation for the Laplacian of \(d^*\).
           The advection step updates the intermediate field \(d^*\) with
           \[
-          d^{n+1}(x) \approx d^*(x - \boldsymbol{u}^n \Delta t)
+          d^{n+1}(x) \approx d^*(x - \bsu^n \Delta t)
           \]
           for each position \(x\).
           (In practice, this uses the continuous bilinear interpolation of the field \(d^*\).)
           We use the multivariate Taylor expansion to see that
           \[
-            d^*(x - \boldsymbol{u}^n \Delta t) = d^*(x) - \Delta t \boldsymbol{u}^n \cdot \nabla d^*(x) + O(\Delta t^2)
+            d^*(x - \bsu^n \Delta t) = d^*(x) - \Delta t \bsu^n \cdot \nabla d^*(x) + O(\Delta t^2)
             .
           \]
           The time step then produces
           \[
             \begin{aligned}
               d^{n + 1}
-              &= d^* - \Delta t \boldsymbol{u}^n \cdot \nabla d^* + O(\Delta t^2)
+              &= d^* - \Delta t \bsu^n \cdot \nabla d^* + O(\Delta t^2)
               \\
-              &= d^n + \Delta t (\kappa \nabla^2 d^*  - \boldsymbol{u}^n \cdot \nabla d^* + S_d) + O(\Delta t^2)
+              &= d^n + \Delta t (\kappa \nabla^2 d^*  - \bsu^n \cdot \nabla d^* + S_d) + O(\Delta t^2)
               \\
-              &= d^n + \Delta t (\kappa \nabla^2 d^n  - \boldsymbol{u}^n \cdot \nabla d^n + S_d) + O(\Delta t^2)
+              &= d^n + \Delta t (\kappa \nabla^2 d^n  - \bsu^n \cdot \nabla d^n + S_d) + O(\Delta t^2)
               ,
             \end{aligned}
           \]
@@ -395,35 +432,33 @@ v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
       <details>
         <summary>
           The velocity update is \(
-              \boldsymbol{u}^{n + 1}
+              \bsu^{n + 1}
               =
-              \boldsymbol{u}^n + \Delta t \, \mathcal{P}\big(\nu \nabla^2 \boldsymbol{u}^n  - (\boldsymbol{u}^n \cdot \nabla) \boldsymbol{u}^n + \boldsymbol{f})\big) + O(\Delta t^2)
+              \bsu^n + \Delta t \, \calP\big(\nu \nabla^2 \bsu^n  - (\bsu^n \cdot \nabla) \bsu^n + \bsf\big) + O(\Delta t^2)
           \).
         </summary>
         <p>
           The velocity update includes the projection steps.
-          If we assume that \(\boldsymbol{u}^n\) is already divergence free, then the result of the projection (using vector notation) applied to the partially updated field will be
+          If we assume that \(\bsu^n\) is already divergence free, then the result of the projection (using vector notation) applied to the partially updated field will be
           \[
             \begin{aligned}
-              \boldsymbol{u}^*
-              &= \mathcal{P}\big(\boldsymbol{u}^n + \Delta t (\nu \nabla^2 \boldsymbol{u}^n + \boldsymbol{f})\big)
+              \bsu^*
+              &= \calP\big(\bsu^n + \Delta t (\nu \nabla^2 \bsu^n + \bsf)\big) + O(\Delta t^2)
               \\
-              &= \boldsymbol{u}^n + \Delta t \mathcal{P}\big(\nu \nabla^2 \boldsymbol{u}^n + \boldsymbol{f}\big)
+              &= \bsu^n + \Delta t \, \calP\big(\nu \nabla^2 \bsu^n + \bsf\big) + O(\Delta t^2)
               ,
             \end{aligned}
           \]
-          where \(\boldsymbol{f}\) represents the source force added to the velocity.
-          The same is performed to the advection step
+          where \(\bsf\) represents the source force added to the velocity.
+          We then apply advection and project once more
           \[
             \begin{aligned}
-              \boldsymbol{u}^{n + 1}
-              &= \mathcal{P}\big(\boldsymbol{u}^* - \Delta t (\boldsymbol{u}^n \cdot \nabla) \boldsymbol{u}^* \big) + O(\Delta t^2)
+              \bsu^{n + 1}
+              &= \calP\big(\bsu^* - \Delta t (\bsu^* \cdot \nabla) \bsu^* \big) + O(\Delta t^2)
               \\
-              &= \boldsymbol{u}^n + \Delta t \, \mathcal{P}\big(\nu \nabla^2 \boldsymbol{u}^*  - \mathcal{P}((\boldsymbol{u}^n \cdot \nabla) \boldsymbol{u}^* + \boldsymbol{f}))\big) + O(\Delta t^2)
+              &= \bsu^n + \Delta t \, \calP\big(\nu \nabla^2 \bsu^n  - (\bsu^* \cdot \nabla) \bsu^* + \bsf\big) + O(\Delta t^2)
               \\
-              &= \boldsymbol{u}^n + \Delta t \, \mathcal{P}\big(\nu \nabla^2 \boldsymbol{u}^*  - (\boldsymbol{u}^n \cdot \nabla) \boldsymbol{u}^* + \boldsymbol{f})\big) + O(\Delta t^2)
-              \\
-              &= \boldsymbol{u}^n + \Delta t \, \mathcal{P}\big(\nu \nabla^2 \boldsymbol{u}^n  - (\boldsymbol{u}^n \cdot \nabla) \boldsymbol{u}^n + \boldsymbol{f})\big) + O(\Delta t^2)
+              &= \bsu^n + \Delta t \, \calP\big(\nu \nabla^2 \bsu^n  - (\bsu^n \cdot \nabla) \bsu^n + \bsf)\big) + O(\Delta t^2)
               .
             \end{aligned}
           \]
@@ -435,23 +470,23 @@ v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
       <p>
         Combining these results, we see that the numerical scheme approximates the following evolution equations to first order in time:
         \[
-          \frac{\partial d}{\partial t}
+          \pd{d}{t}
           = \underbrace{\kappa\nabla^2 d}_{\text{diffusion}}
-          - \underbrace{\boldsymbol{u}\cdot\nabla d}_{\text{advection}}
+          - \underbrace{\bsu\cdot\nabla d}_{\text{advection}}
           + \underbrace{S_d}_{\text{source}},
         \]
         whilst the diffusion and advection contributions to the velocity are
         \[
-          \frac{\partial \boldsymbol{u}}{\partial t}
+          \pd{\bsu}{t}
           =
-          \mathcal{P}\big(
-            \underbrace{\nu\nabla^2\boldsymbol{u}}_{\text{diffusion}}
-            - \underbrace{(\boldsymbol{u}\cdot\nabla)\boldsymbol{u}}_{\text{advection}}
-            + \underbrace{\boldsymbol{f}}_{\text{external force}}
+          \calP\big(
+            \underbrace{\nu\nabla^2\bsu}_{\text{diffusion}}
+            - \underbrace{(\bsu\cdot\nabla)\bsu}_{\text{advection}}
+            + \underbrace{\bsf}_{\text{external force}}
           \big)
           .
         \]
-        Here \(S_d\) and \(\boldsymbol{f}\) represent sources of dye and momentum respectively.
+        Here \(S_d\) and \(\bsf\) represent sources of dye and momentum respectively.
       </p>
 
       <p>
@@ -459,43 +494,6 @@ v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
         The velocity field additionally undergoes projection between these steps to maintain incompressibility.
         This gives us a sequence of relatively inexpensive operations in place of solving the full coupled system at once.
       </p>
-
-      <!--
-      <h3>What happened to the pressure?</h3>
-
-      <p>
-        The pressure term in the Navier&ndash;Stokes equations is what ensures that the velocity remains divergence free. Diffusion and advection alone do not generally preserve this condition, so after advancing these terms we need to correct the resulting velocity field.
-      </p>
-
-      <p>
-        This is precisely what the projection step does. As derived above, given a velocity field \(\boldsymbol{u}\), we solve
-        \[
-          \nabla^2 p = \nabla\cdot\boldsymbol{u}
-        \]
-        and obtain the corrected velocity
-        \[
-          \boldsymbol{u}^* = \boldsymbol{u} - \nabla p.
-        \]
-        The scalar field \(p\) determines the gradient component that must be removed to make the velocity divergence free.
-      </p>
-
-      <p>
-        To see why this is related to physical pressure, consider its contribution to the momentum equation over a single time step. The pressure gradient produces a change in velocity of the form
-        \[
-          \boldsymbol{u}^* - \boldsymbol{u}
-          = -\frac{\Delta t}{\rho}\nabla P_c,
-        \]
-        where \(P_c\) denotes the pressure correction associated with this step. Comparing this with the projection update, we identify
-        \[
-          p = \frac{\Delta t}{\rho}P_c.
-        \]
-        Thus, the variable <code>p</code> in the implementation is a scaled pressure correction, rather than the physical pressure itself.
-      </p>
-
-      <p>
-        The projection is therefore not an additional operation unrelated to Navier&ndash;Stokes. It is the numerical mechanism through which the pressure gradient enforces the incompressibility constraint.
-      </p>
-      -->
 
       <!--
       <h3>How is it stable?</h3>
@@ -520,6 +518,7 @@ v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
       </p>
       -->
 
+      <!--
       <h3>Conclusion</h3>
 
       <p>
@@ -527,6 +526,7 @@ v[IX(i,j)] -= 0.5*(p[IX(i,j+1)]-p[IX(i,j-1)])/h;</code></pre>
         Diffusion smooths the fields, advection transports them, and projection enforces incompressibility.
         Together, these steps provide a stable and efficient approximation to the Navier&ndash;Stokes equations, well suited to interactive applications where visual quality and computational speed are more important than strict physical accuracy.
       </p>
+      -->
 
       <h2 id="demo">Interactive demo</h2>
       <p>
