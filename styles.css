@@ -84,7 +84,7 @@ nav {
   padding-inline: max(var(--gutter), (100% - var(--site-width)) / 2);
   background: color-mix(in srgb, var(--background) 66%, transparent);
   backdrop-filter: blur(4px);
-  font-size: clamp(.875rem, 3.8vw, 1rem);
+  font-size: clamp(.875rem, 4vw, 1rem);
   letter-spacing: -.01em;
 }
 
@@ -113,13 +113,14 @@ nav a:is(:hover, :focus-visible, [aria-current]) { color: white; }
   body { padding-top: var(--nav-height); }
 }
 
-@media (max-width: 459px) {
-  nav { padding-inline: .5rem; column-gap: .625rem; }
-}
+.compact-only { display: none; }
 
-@media (max-width: 359px) {
-  nav { column-gap: .45rem; font-size: .8125rem; }
-  .portrait { min-width: 2rem; }
+@media (max-width: 599px), (max-height: 480px) {
+  :root { --nav-height: 4.5rem; }
+  .wide-only { display: none; }
+  .compact-only { display: inline; }
+
+  nav { justify-content: space-between; column-gap: .5rem; }
 }
 
 /* Let the symbol canvas cover the full page as it scrolls. */
@@ -165,11 +166,44 @@ html:not(.home) #ascii { opacity: .6; }
   min-height: 100dvh;
 }
 
-.home main { margin-block: clamp(1.25rem, 24vh - 7rem, 17rem) 0; }
-.home footer { margin-top: auto; }
+.home main { margin-block: clamp(1.25rem, 24vh - 7rem, 17rem) auto; }
 
-@media (max-height: 480px) {
-  .home main { margin-block: 1rem 0; }
+.background-picker {
+  display: flex;
+  align-self: center;
+  margin: 0 0 1rem;
+  padding: .2rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--background);
+  font-size: .875rem;
+}
+
+.background-picker label {
+  position: relative;
+  padding: .5rem .85rem;
+  border-radius: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.background-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.background-picker label:hover { color: var(--bright); }
+.background-picker label:has(:checked) { background: #bed7f8; color: var(--background); }
+.background-picker label:has(:focus-visible) { outline: 2px solid white; outline-offset: 2px; }
+
+@media (max-width: 599px), (max-height: 480px) {
+  .home main { margin-top: max(1rem, 27svh - var(--nav-height)); }
+  .home h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.375rem, min(6.8vw, 7svh), 2rem);
+    line-height: 1.26;
+  }
+
+  /* Keep the pattern clear of the navigation and profile links. */
+  .home #ascii {
+    mask-image: linear-gradient(transparent 15%, black 55% 70%, transparent calc(100% - 3.5rem));
+  }
 }
 
 /* Profile links */

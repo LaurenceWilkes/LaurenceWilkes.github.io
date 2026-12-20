@@ -4,7 +4,10 @@ const nav = document.createElement("nav");
 nav.innerHTML = `
   <a class="portrait" href="${root}"><img src="${root}images/profile.webp" width="44" height="44" alt="Laurence Wilkes"></a>
   <a href="${root}about/">About</a>
-  <a href="${root}projects/">Posts and projects</a>
+  <a href="${root}projects/">
+    <span class="wide-only">Posts and projects</span>
+    <span class="compact-only">Projects</span>
+  </a>
   <a href="${root}research/">Research</a>
   <a href="${root}travel/">Travel</a>
 `;
